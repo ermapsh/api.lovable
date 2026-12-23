@@ -20,22 +20,22 @@ management:
     config:
       enabled: false
 
----
-spring:
-  config:
-    activate:
-      on-profile: k8s
-
-  cloud:
-    discovery:
-      enabled: false
-    config.server.git:
-      uri: https://github.com/ermapsh/lovable-config-server
-#      username: ermapsh
-#      password: give_only_if_repo_is_private
-
-eureka:
-  client:
-    enabled: false
-    register-with-eureka: false
-    fetch-registry: false
+#---
+#spring:
+#  config:
+#    activate:
+#      on-profile: k8s
+#
+#  cloud:
+#    discovery:
+#      enabled: false
+#    config.server.git:
+#      uri: https://github.com/ermapsh/lovable-config-server
+##      username: ermapsh
+##      password: give_only_if_repo_is_private
+#
+#eureka:
+#  client:
+#    enabled: false
+#    register-with-eureka: false
+#    fetch-registry: false

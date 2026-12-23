@@ -36,7 +36,9 @@ public class Subscription {
     String stripeSubscriptionId; //can be renamed to gatewaySubscriptionId
 
     Instant currentPeriodStart;
+
     Instant currentPeriodEnd;
+
     Boolean cancelAtPeriodEnd = false;
 
     @CreationTimestamp
