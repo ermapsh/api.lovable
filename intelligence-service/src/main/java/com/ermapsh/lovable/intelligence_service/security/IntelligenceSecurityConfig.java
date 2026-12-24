@@ -1,6 +1,6 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.security;
+package com.ermapsh.lovable.intelligence_service.security;
 
-import com.codingshuttle.distributed_lovable.common_lib.security.JwtAuthFilter;
+import com.ermapsh.lovable.common_lib.security.JwtAuthFilter;
 import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

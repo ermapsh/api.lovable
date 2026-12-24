@@ -1,6 +1,6 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.entity;
+package com.ermapsh.lovable.intelligence_service.entity;
 
-import com.codingshuttle.distributed_lovable.common_lib.enums.MessageRole;
+import com.ermapsh.lovable.common_lib.enums.MessageRole;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;

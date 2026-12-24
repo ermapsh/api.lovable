@@ -1,4 +1,4 @@
-package com.codingshuttle.distributed_lovable.api_gateway.service;
+package com.ermapsh.lovable.api_gateway.service;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

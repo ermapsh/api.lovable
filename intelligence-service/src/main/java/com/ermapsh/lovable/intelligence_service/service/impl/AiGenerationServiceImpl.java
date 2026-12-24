@@ -1,26 +1,25 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.service.impl;
+package com.ermapsh.lovable.intelligence_service.service.impl;
 
-import com.codingshuttle.distributed_lovable.common_lib.enums.ChatEventStatus;
-import com.codingshuttle.distributed_lovable.common_lib.enums.ChatEventType;
-import com.codingshuttle.distributed_lovable.common_lib.enums.MessageRole;
-import com.codingshuttle.distributed_lovable.common_lib.error.ResourceNotFoundException;
-import com.codingshuttle.distributed_lovable.common_lib.event.FileStoreRequestEvent;
-import com.codingshuttle.distributed_lovable.common_lib.security.AuthUtil;
-import com.codingshuttle.distributed_lovable.intelligence_service.client.WorkspaceClient;
-import com.codingshuttle.distributed_lovable.intelligence_service.dto.chat.StreamResponse;
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.ChatEvent;
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.ChatMessage;
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.ChatSession;
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.ChatSessionId;
-import com.codingshuttle.distributed_lovable.intelligence_service.llm.CodeGenerationTools;
-import com.codingshuttle.distributed_lovable.intelligence_service.llm.FileTreeContextAdvisor;
-import com.codingshuttle.distributed_lovable.intelligence_service.llm.LlmResponseParser;
-import com.codingshuttle.distributed_lovable.intelligence_service.llm.PromptUtils;
-import com.codingshuttle.distributed_lovable.intelligence_service.repository.ChatEventRepository;
-import com.codingshuttle.distributed_lovable.intelligence_service.repository.ChatMessageRepository;
-import com.codingshuttle.distributed_lovable.intelligence_service.repository.ChatSessionRepository;
-import com.codingshuttle.distributed_lovable.intelligence_service.service.AiGenerationService;
-import com.codingshuttle.distributed_lovable.intelligence_service.service.UsageService;
+import com.ermapsh.lovable.common_lib.enums.ChatEventStatus;
+import com.ermapsh.lovable.common_lib.enums.ChatEventType;
+import com.ermapsh.lovable.common_lib.enums.MessageRole;
+import com.ermapsh.lovable.common_lib.event.FileStoreRequestEvent;
+import com.ermapsh.lovable.common_lib.security.AuthUtil;
+import com.ermapsh.lovable.intelligence_service.chat.StreamResponse;
+import com.ermapsh.lovable.intelligence_service.client.WorkspaceClient;
+import com.ermapsh.lovable.intelligence_service.entity.ChatEvent;
+import com.ermapsh.lovable.intelligence_service.entity.ChatMessage;
+import com.ermapsh.lovable.intelligence_service.entity.ChatSession;
+import com.ermapsh.lovable.intelligence_service.entity.ChatSessionId;
+import com.ermapsh.lovable.intelligence_service.llm.CodeGenerationTools;
+import com.ermapsh.lovable.intelligence_service.llm.FileTreeContextAdvisor;
+import com.ermapsh.lovable.intelligence_service.llm.LlmResponseParser;
+import com.ermapsh.lovable.intelligence_service.llm.PromptUtils;
+import com.ermapsh.lovable.intelligence_service.repository.ChatEventRepository;
+import com.ermapsh.lovable.intelligence_service.repository.ChatMessageRepository;
+import com.ermapsh.lovable.intelligence_service.repository.ChatSessionRepository;
+import com.ermapsh.lovable.intelligence_service.service.AiGenerationService;
+import com.ermapsh.lovable.intelligence_service.service.UsageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -35,7 +34,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor

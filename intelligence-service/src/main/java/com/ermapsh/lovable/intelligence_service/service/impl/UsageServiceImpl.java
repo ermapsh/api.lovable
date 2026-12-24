@@ -1,11 +1,11 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.service.impl;
+package com.ermapsh.lovable.intelligence_service.service.impl;
 
-import com.codingshuttle.distributed_lovable.common_lib.dto.PlanDto;
-import com.codingshuttle.distributed_lovable.common_lib.security.AuthUtil;
-import com.codingshuttle.distributed_lovable.intelligence_service.client.AccountClient;
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.UsageLog;
-import com.codingshuttle.distributed_lovable.intelligence_service.repository.UsageLogRepository;
-import com.codingshuttle.distributed_lovable.intelligence_service.service.UsageService;
+import com.ermapsh.lovable.common_lib.dto.PlanDto;
+import com.ermapsh.lovable.common_lib.security.AuthUtil;
+import com.ermapsh.lovable.intelligence_service.client.AccountClient;
+import com.ermapsh.lovable.intelligence_service.entity.UsageLog;
+import com.ermapsh.lovable.intelligence_service.repository.UsageLogRepository;
+import com.ermapsh.lovable.intelligence_service.service.UsageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

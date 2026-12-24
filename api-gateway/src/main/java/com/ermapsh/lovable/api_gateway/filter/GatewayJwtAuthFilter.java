@@ -1,8 +1,8 @@
-package com.codingshuttle.distributed_lovable.api_gateway.filter;
+package com.ermapsh.lovable.api_gateway.filter;
 
-import com.codingshuttle.distributed_lovable.api_gateway.config.SecurityProperties;
-import com.codingshuttle.distributed_lovable.api_gateway.error.ApiError;
-import com.codingshuttle.distributed_lovable.api_gateway.service.JwtGatewayService;
+import com.ermapsh.lovable.api_gateway.config.SecurityProperties;
+import com.ermapsh.lovable.api_gateway.error.ApiError;
+import com.ermapsh.lovable.api_gateway.service.JwtGatewayService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.RequiredArgsConstructor;

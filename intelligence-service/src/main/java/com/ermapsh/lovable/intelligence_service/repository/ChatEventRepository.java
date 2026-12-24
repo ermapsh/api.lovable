@@ -1,6 +1,6 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.repository;
+package com.ermapsh.lovable.intelligence_service.repository;
 
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.ChatEvent;
+import com.ermapsh.lovable.intelligence_service.entity.ChatEvent;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

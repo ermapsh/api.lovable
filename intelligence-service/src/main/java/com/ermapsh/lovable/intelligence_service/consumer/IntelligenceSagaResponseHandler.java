@@ -1,8 +1,8 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.consumer;
+package com.ermapsh.lovable.intelligence_service.consumer;
 
-import com.codingshuttle.distributed_lovable.common_lib.enums.ChatEventStatus;
-import com.codingshuttle.distributed_lovable.common_lib.event.FileStoreResponseEvent;
-import com.codingshuttle.distributed_lovable.intelligence_service.repository.ChatEventRepository;
+import com.ermapsh.lovable.common_lib.enums.ChatEventStatus;
+import com.ermapsh.lovable.common_lib.event.FileStoreResponseEvent;
+import com.ermapsh.lovable.intelligence_service.repository.ChatEventRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;

@@ -1,4 +1,4 @@
-package com.codingshuttle.distributed_lovable.api_gateway.config;
+package com.ermapsh.lovable.api_gateway.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

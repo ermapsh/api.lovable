@@ -1,7 +1,6 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.service;
+package com.ermapsh.lovable.intelligence_service.service;
 
-
-import com.codingshuttle.distributed_lovable.intelligence_service.dto.chat.ChatResponse;
+import com.ermapsh.lovable.intelligence_service.chat.ChatResponse;
 
 import java.util.List;
 

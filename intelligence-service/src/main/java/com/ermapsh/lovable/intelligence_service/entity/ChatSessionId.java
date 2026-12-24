@@ -1,4 +1,4 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.entity;
+package com.ermapsh.lovable.intelligence_service.entity;
 
 import lombok.*;
 

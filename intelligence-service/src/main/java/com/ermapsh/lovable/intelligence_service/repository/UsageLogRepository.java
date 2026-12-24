@@ -1,6 +1,6 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.repository;
+package com.ermapsh.lovable.intelligence_service.repository;
 
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.UsageLog;
+import com.ermapsh.lovable.intelligence_service.entity.UsageLog;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;

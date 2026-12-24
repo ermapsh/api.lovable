@@ -1,7 +1,7 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.llm;
+package com.ermapsh.lovable.intelligence_service.llm;
 
-import com.codingshuttle.distributed_lovable.common_lib.dto.FileNode;
-import com.codingshuttle.distributed_lovable.intelligence_service.client.WorkspaceClient;
+import com.ermapsh.lovable.common_lib.dto.FileNode;
+import com.ermapsh.lovable.intelligence_service.client.WorkspaceClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClientRequest;

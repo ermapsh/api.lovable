@@ -1,9 +1,9 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.llm;
+package com.ermapsh.lovable.intelligence_service.llm;
 
-import com.codingshuttle.distributed_lovable.common_lib.enums.ChatEventStatus;
-import com.codingshuttle.distributed_lovable.common_lib.enums.ChatEventType;
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.ChatEvent;
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.ChatMessage;
+import com.ermapsh.lovable.common_lib.enums.ChatEventStatus;
+import com.ermapsh.lovable.common_lib.enums.ChatEventType;
+import com.ermapsh.lovable.intelligence_service.entity.ChatEvent;
+import com.ermapsh.lovable.intelligence_service.entity.ChatMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

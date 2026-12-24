@@ -1,7 +1,7 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.dto.chat;
+package com.ermapsh.lovable.intelligence_service.chat;
 
 
-import com.codingshuttle.distributed_lovable.common_lib.enums.ChatEventType;
+import com.ermapsh.lovable.common_lib.enums.ChatEventType;
 
 public record ChatEventResponse(
         Long id,

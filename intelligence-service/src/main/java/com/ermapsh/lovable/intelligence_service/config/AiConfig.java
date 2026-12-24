@@ -1,4 +1,4 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.config;
+package com.ermapsh.lovable.intelligence_service.config;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;

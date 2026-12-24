@@ -1,6 +1,6 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.service;
+package com.ermapsh.lovable.intelligence_service.service;
 
-import com.codingshuttle.distributed_lovable.intelligence_service.dto.chat.StreamResponse;
+import com.ermapsh.lovable.intelligence_service.chat.StreamResponse;
 import reactor.core.publisher.Flux;
 
 public interface AiGenerationService {

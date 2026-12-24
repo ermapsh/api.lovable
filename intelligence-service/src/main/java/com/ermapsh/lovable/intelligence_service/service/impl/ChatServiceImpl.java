@@ -1,14 +1,14 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.service.impl;
+package com.ermapsh.lovable.intelligence_service.service.impl;
 
-import com.codingshuttle.distributed_lovable.common_lib.security.AuthUtil;
-import com.codingshuttle.distributed_lovable.intelligence_service.dto.chat.ChatResponse;
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.ChatMessage;
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.ChatSession;
-import com.codingshuttle.distributed_lovable.intelligence_service.entity.ChatSessionId;
-import com.codingshuttle.distributed_lovable.intelligence_service.mapper.ChatMapper;
-import com.codingshuttle.distributed_lovable.intelligence_service.repository.ChatMessageRepository;
-import com.codingshuttle.distributed_lovable.intelligence_service.repository.ChatSessionRepository;
-import com.codingshuttle.distributed_lovable.intelligence_service.service.ChatService;
+import com.ermapsh.lovable.common_lib.security.AuthUtil;
+import com.ermapsh.lovable.intelligence_service.chat.ChatResponse;
+import com.ermapsh.lovable.intelligence_service.entity.ChatMessage;
+import com.ermapsh.lovable.intelligence_service.entity.ChatSession;
+import com.ermapsh.lovable.intelligence_service.entity.ChatSessionId;
+import com.ermapsh.lovable.intelligence_service.mapper.ChatMapper;
+import com.ermapsh.lovable.intelligence_service.repository.ChatMessageRepository;
+import com.ermapsh.lovable.intelligence_service.repository.ChatSessionRepository;
+import com.ermapsh.lovable.intelligence_service.service.ChatService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

@@ -1,4 +1,4 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.llm;
+package com.ermapsh.lovable.intelligence_service.llm;
 
 import java.time.LocalDateTime;
 

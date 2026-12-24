@@ -1,8 +1,8 @@
-package com.codingshuttle.distributed_lovable.intelligence_service.security;
+package com.ermapsh.lovable.intelligence_service.security;
 
-import com.codingshuttle.distributed_lovable.common_lib.enums.ProjectPermission;
-import com.codingshuttle.distributed_lovable.common_lib.security.AuthUtil;
-import com.codingshuttle.distributed_lovable.intelligence_service.client.WorkspaceClient;
+import com.ermapsh.lovable.common_lib.enums.ProjectPermission;
+import com.ermapsh.lovable.common_lib.security.AuthUtil;
+import com.ermapsh.lovable.intelligence_service.client.WorkspaceClient;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
