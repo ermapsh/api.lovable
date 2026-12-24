@@ -1,6 +1,7 @@
 package com.ermapsh.lovable.workspace_service.controller;
 
 import com.ermapsh.lovable.common_lib.dto.FileTreeDto;
+import com.ermapsh.lovable.common_lib.dto.res.ApiResponse;
 import com.ermapsh.lovable.workspace_service.service.ProjectFileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,15 +15,23 @@ public class FileController {
     private final ProjectFileService projectFileService;
 
     @GetMapping
-    public ResponseEntity<FileTreeDto> getFileTree(@PathVariable Long projectId) {
-        return ResponseEntity.ok(projectFileService.getFileTree(projectId));
+    public ResponseEntity<ApiResponse<FileTreeDto>> getFileTree(
+            @PathVariable Long projectId
+    ) {
+        return ApiResponse.ok(
+                "File tree fetched successfully",
+                projectFileService.getFileTree(projectId)
+        );
     }
 
     @GetMapping("/content")
-    public ResponseEntity<String> getFile(
+    public ResponseEntity<ApiResponse<String>> getFile(
             @PathVariable Long projectId,
-            @RequestParam String path) {
-        return ResponseEntity.ok(projectFileService.getFileContent(projectId, path));
+            @RequestParam String path
+    ) {
+        return ApiResponse.ok(
+                "File content fetched successfully",
+                projectFileService.getFileContent(projectId, path)
+        );
     }
-
 }

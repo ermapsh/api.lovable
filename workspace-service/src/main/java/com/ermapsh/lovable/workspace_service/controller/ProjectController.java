@@ -1,5 +1,7 @@
+
 package com.ermapsh.lovable.workspace_service.controller;
 
+import com.ermapsh.lovable.common_lib.dto.res.ApiResponse;
 import com.ermapsh.lovable.workspace_service.dto.project.DeployResponse;
 import com.ermapsh.lovable.workspace_service.dto.project.ProjectRequest;
 import com.ermapsh.lovable.workspace_service.dto.project.ProjectResponse;
@@ -8,7 +10,6 @@ import com.ermapsh.lovable.workspace_service.service.DeploymentService;
 import com.ermapsh.lovable.workspace_service.service.ProjectService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,51 +24,60 @@ public class ProjectController {
     private final DeploymentService deploymentService;
 
     @GetMapping
-    public ResponseEntity<List<ProjectSummaryResponse>> getMyProjects() {
-        return ResponseEntity.ok(projectService.getUserProjects());
+    public ResponseEntity<ApiResponse<List<ProjectSummaryResponse>>> getMyProjects() {
+        return ApiResponse.ok(
+                "Projects fetched successfully",
+                projectService.getUserProjects()
+        );
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProjectSummaryResponse> getProjectById(@PathVariable Long id) {
-        return ResponseEntity.ok(projectService.getUserProjectById(id));
+    public ResponseEntity<ApiResponse<ProjectSummaryResponse>> getProjectById(
+            @PathVariable Long id
+    ) {
+        return ApiResponse.ok(
+                "Project fetched successfully",
+                projectService.getUserProjectById(id)
+        );
     }
 
     @PostMapping
-    public ResponseEntity<ProjectResponse> createProject(@RequestBody @Valid ProjectRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(projectService.createProject(request));
+    public ResponseEntity<ApiResponse<ProjectResponse>> createProject(
+            @RequestBody @Valid ProjectRequest request
+    ) {
+        return ApiResponse.created(
+                "Project created successfully",
+                projectService.createProject(request)
+        );
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ProjectResponse> updateProject(@PathVariable Long id, @RequestBody @Valid ProjectRequest request) {
-        return ResponseEntity.ok(projectService.updateProject(id, request));
+    public ResponseEntity<ApiResponse<ProjectResponse>> updateProject(
+            @PathVariable Long id,
+            @RequestBody @Valid ProjectRequest request
+    ) {
+        return ApiResponse.ok(
+                "Project updated successfully",
+                projectService.updateProject(id, request)
+        );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProject(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteProject(
+            @PathVariable Long id
+    ) {
         projectService.softDelete(id);
-        return ResponseEntity.noContent().build();
+
+        return ApiResponse.noContent();
     }
 
     @PostMapping("/{id}/deploy")
-    public ResponseEntity<DeployResponse> deployProject(@PathVariable Long id) {
-        return ResponseEntity.ok(deploymentService.deploy(id));
+    public ResponseEntity<ApiResponse<DeployResponse>> deployProject(
+            @PathVariable Long id
+    ) {
+        return ApiResponse.ok(
+                "Project deployment initiated successfully",
+                deploymentService.deploy(id)
+        );
     }
-
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

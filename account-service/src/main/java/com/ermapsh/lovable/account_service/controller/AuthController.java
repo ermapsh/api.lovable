@@ -4,14 +4,12 @@ import com.ermapsh.lovable.account_service.dto.auth.AuthResponse;
 import com.ermapsh.lovable.account_service.dto.auth.LoginRequest;
 import com.ermapsh.lovable.account_service.dto.auth.SignupRequest;
 import com.ermapsh.lovable.account_service.service.AuthService;
+import com.ermapsh.lovable.common_lib.dto.res.ApiResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -20,22 +18,24 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     AuthService authService;
-//    UserService userService;
 
     @PostMapping("/signup")
-    public ResponseEntity<AuthResponse> signup(@RequestBody SignupRequest request) {
-        return ResponseEntity.ok(authService.signup(request));
+    public ResponseEntity<ApiResponse<AuthResponse>> signup(
+            @RequestBody SignupRequest request) {
+
+        return ApiResponse.created(
+                "Account created successfully",
+                authService.signup(request)
+        );
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
-        return ResponseEntity.ok(authService.login(request));
+    public ResponseEntity<ApiResponse<AuthResponse>> login(
+            @RequestBody LoginRequest request) {
+
+        return ApiResponse.ok(
+                "Login successful",
+                authService.login(request)
+        );
     }
-
-//    @GetMapping("/me")
-//    public ResponseEntity<UserProfileResponse> getProfile() {
-//        Long userId = 1L;
-//        return ResponseEntity.ok(userService.getProfile(userId));
-//    } TODO
-
 }
