@@ -23,14 +23,13 @@ import java.util.ArrayList;
 
 @Service
 @RequiredArgsConstructor
-@FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
 public class AuthServiceImpl implements AuthService {
 
-    UserRepository userRepository;
-    UserMapper userMapper;
-    PasswordEncoder passwordEncoder;
-    AuthUtil authUtil;
-    AuthenticationManager authenticationManager;
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthUtil authUtil;
+    private final AuthenticationManager authenticationManager;
 
     @Override
     public AuthResponse signup(SignupRequest request) {
