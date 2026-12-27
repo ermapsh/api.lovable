@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 @Service
 public class JwtGatewayService {
 
-    @Value("${jwt.secretKey}")
+    @Value("${jwt.secret-key}")
     private String secretKey;
 
     public void validateToken(String token) {
