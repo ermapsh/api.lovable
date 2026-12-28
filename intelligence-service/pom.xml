@@ -11,8 +11,8 @@
 	<groupId>com.ermapsh.lovable</groupId>
 	<artifactId>intelligence-service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+    <name>intelligence-service</name>
+    <description>AI orchestration and intelligence service for Lovable</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -30,7 +30,7 @@
 		<java.version>25</java.version>
 		<spring-ai.version>2.1.1</spring-ai.version>
 		<spring-cloud.version>2026.0.1</spring-cloud.version>
-        <mapstruct.version>1.6.0</mapstruct.version>
+        <mapstruct.version>1.6.3</mapstruct.version>
 	</properties>
 	<dependencies>
 		<dependency>
