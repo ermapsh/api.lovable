@@ -81,6 +81,7 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
             projectFileRepository.saveAll(filesToSave);
 
         } catch (Exception e) {
+            log.error("Error while initialing project template: {}", e.getMessage());
             throw new RuntimeException("Failed to initialize project from template", e);
         }
 

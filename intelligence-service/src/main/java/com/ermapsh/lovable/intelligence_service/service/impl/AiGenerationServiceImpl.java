@@ -74,7 +74,7 @@ public class AiGenerationServiceImpl implements AiGenerationService {
         AtomicReference<Usage> usageRef = new AtomicReference<>();
 
         return chatClient.prompt()
-                .system(PromptUtils.CODE_GENERATION_SYSTEM_PROMPT)
+                .system(PromptUtils.codeGenerationSystemPrompt())
                 .user(userMessage)
                 .tools(codeGenerationTools)
                 .advisors(advisorSpec -> {

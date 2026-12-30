@@ -1,5 +1,7 @@
+
 package com.ermapsh.lovable.common_lib.error;
 
+import com.ermapsh.lovable.common_lib.dto.res.ApiResponse;
 import io.jsonwebtoken.JwtException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -18,57 +20,116 @@ import java.util.List;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
-    public ResponseEntity<ApiError> handleBadRequest(BadRequestException ex) {
-        ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST, ex.getMessage());
-        log.error(apiError.toString(), ex);
-        return ResponseEntity.status(apiError.status()).body(apiError);
+    public ResponseEntity<ApiResponse<Void>> handleBadRequest(BadRequestException ex) {
+        return buildError(HttpStatus.BAD_REQUEST, ex.getMessage(), ex);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ApiError> handleResourceNotFound(ResourceNotFoundException ex) {
-        ApiError apiError = new ApiError(HttpStatus.NOT_FOUND, ex.getResourceName() + " with id " + ex.getResourceId() + " not found");
-        log.error(apiError.toString(), ex);
-        return ResponseEntity.status(apiError.status()).body(apiError);
+    public ResponseEntity<ApiResponse<Void>> handleResourceNotFound(
+            ResourceNotFoundException ex) {
+
+        String message = ex.getResourceName()
+                + " with id " + ex.getResourceId() + " not found";
+
+        return buildError(HttpStatus.NOT_FOUND, message, ex);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiError> handleInputValidationError(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ApiResponse<Void>> handleInputValidationError(
+            MethodArgumentNotValidException ex) {
 
-        List<ApiFieldError> errors = ex.getBindingResult().getFieldErrors().stream()
-                .map(error -> new ApiFieldError(error.getField(), error.getDefaultMessage()))
+        List<ApiFieldError> errors = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> new ApiFieldError(
+                        error.getField(),
+                        error.getDefaultMessage()))
                 .toList();
 
-        ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST, "Input Validation Failed", errors);
-        log.error(apiError.toString(), ex);
-        return ResponseEntity.status(apiError.status()).body(apiError);
+        log.warn("Input validation failed", ex);
+
+        return ApiResponse.error(
+                HttpStatus.BAD_REQUEST,
+                "Input validation failed",
+                errors
+        );
     }
 
     @ExceptionHandler(UsernameNotFoundException.class)
-    public ResponseEntity<ApiError> handleUsernameNotFoundException(UsernameNotFoundException ex) {
-        ApiError apiError = new ApiError(HttpStatus.NOT_FOUND, "Username not found with username: "+ex.getMessage());
-        log.error(apiError.toString(), ex);
-        return ResponseEntity.status(apiError.status()).body(apiError);
+    public ResponseEntity<ApiResponse<Void>> handleUsernameNotFoundException(
+            UsernameNotFoundException ex) {
+
+        return buildError(
+                HttpStatus.NOT_FOUND,
+                "Username not found: " + ex.getMessage(),
+                ex
+        );
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<ApiError> handleAuthenticationException(AuthenticationException ex) {
-        ApiError apiError = new ApiError(HttpStatus.UNAUTHORIZED, "Authentication failed: " + ex.getMessage());
-        log.error(apiError.toString(), ex);
-        return ResponseEntity.status(apiError.status()).body(apiError);
+    public ResponseEntity<ApiResponse<Void>> handleAuthenticationException(
+            AuthenticationException ex) {
+
+        return buildError(
+                HttpStatus.UNAUTHORIZED,
+                "Authentication failed",
+                ex
+        );
     }
 
     @ExceptionHandler(JwtException.class)
-    public ResponseEntity<ApiError> handleJwtException(JwtException ex) {
-        ApiError apiError = new ApiError(HttpStatus.UNAUTHORIZED, "Invalid JWT token: " + ex.getMessage());
-        log.error(apiError.toString(), ex);
-        return ResponseEntity.status(apiError.status()).body(apiError);
+    public ResponseEntity<ApiResponse<Void>> handleJwtException(JwtException ex) {
+        return buildError(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid JWT token",
+                ex
+        );
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiError> handleAccessDeniedException(AccessDeniedException ex) {
-        ApiError apiError = new ApiError( HttpStatus.FORBIDDEN, "Access denied: Insufficient permissions");
-        log.error(apiError.toString(), ex);
-        return ResponseEntity.status(apiError.status()).body(apiError);
+    public ResponseEntity<ApiResponse<Void>> handleAccessDeniedException(
+            AccessDeniedException ex) {
+
+        return buildError(
+                HttpStatus.FORBIDDEN,
+                "Access denied: Insufficient permissions",
+                ex
+        );
     }
 
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<ApiResponse<Void>> handleRuntimeException(
+            RuntimeException ex) {
+
+        log.error("Unexpected runtime exception", ex);
+
+        return ApiResponse.error(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected error occurred",
+                null
+        );
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<Void>> handleGenericException(
+            Exception ex) {
+
+        log.error("Unexpected application exception", ex);
+
+        return ApiResponse.error(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Internal server error",
+                null
+        );
+    }
+
+    private ResponseEntity<ApiResponse<Void>> buildError(
+            HttpStatus status,
+            String message,
+            Exception ex) {
+
+        log.error("HTTP {} - {}", status.value(), message, ex);
+
+        return ApiResponse.error(status, message, null);
+    }
 }
