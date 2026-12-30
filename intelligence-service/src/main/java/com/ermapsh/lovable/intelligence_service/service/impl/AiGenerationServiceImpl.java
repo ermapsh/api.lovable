@@ -23,16 +23,21 @@ import com.ermapsh.lovable.intelligence_service.service.UsageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.metadata.ChatResponseMetadata;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.SignalType;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Service
@@ -51,12 +56,11 @@ public class AiGenerationServiceImpl implements AiGenerationService {
     private final WorkspaceClient workspaceClient;
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
-
     @Override
     @PreAuthorize("@security.canEditProject(#projectId)")
     public Flux<StreamResponse> streamResponse(String userMessage, Long projectId) {
 
-//        usageService.checkDailyTokensUsage();
+        // usageService.checkDailyTokensUsage();
 
         Long userId = authUtil.getCurrentUserId();
         ChatSession chatSession = createChatSessionIfNotExists(projectId, userId);
@@ -67,48 +71,78 @@ public class AiGenerationServiceImpl implements AiGenerationService {
         );
 
         StringBuilder fullResponseBuffer = new StringBuilder();
+        Object bufferLock = new Object();
         CodeGenerationTools codeGenerationTools = new CodeGenerationTools(projectId, workspaceClient);
 
-        AtomicReference<Long> startTime = new AtomicReference<>(System.currentTimeMillis());
-        AtomicReference<Long> endTime = new AtomicReference<>(0L);
+        AtomicLong startTime = new AtomicLong();
+        AtomicLong endTime = new AtomicLong();
         AtomicReference<Usage> usageRef = new AtomicReference<>();
+        AtomicBoolean finalized = new AtomicBoolean(false);
 
         return chatClient.prompt()
                 .system(PromptUtils.codeGenerationSystemPrompt())
                 .user(userMessage)
                 .tools(codeGenerationTools)
-                .advisors(advisorSpec -> {
-                            advisorSpec.params(advisorParams);
-                            advisorSpec.advisors(fileTreeContextAdvisor);
-                        }
+                .advisors(spec -> spec
+                        .params(advisorParams)
+                        .advisors(fileTreeContextAdvisor)
                 )
                 .stream()
                 .chatResponse()
+                .doOnSubscribe(sub -> startTime.set(System.currentTimeMillis()))
                 .doOnNext(response -> {
-                    if (response.getResults() != null && !response.getResults().isEmpty()) {
-                        String content = response.getResult().getOutput().getText();
-
-                        if(content != null && !content.isEmpty() && endTime.get() == 0) { // first non-empty chunk received
-                            endTime.set(System.currentTimeMillis());
-                        }
-                        if(response.getMetadata().getUsage() != null) {
-                            usageRef.set(response.getMetadata().getUsage());
-                        }
-                        fullResponseBuffer.append(content);
+                    if (response == null) {
+                        return;
                     }
 
-                })
-                .doOnComplete(() -> {
-                    Schedulers.boundedElastic().schedule(() -> {
-//                        parseAndSaveFiles(fullResponseBuffer.toString(), projectId);
+                    ChatResponseMetadata metadata = response.getMetadata();
+                    if (metadata != null && metadata.getUsage() != null) {
+                        Usage usage = metadata.getUsage();
+                        Integer totalTokens = usage.getTotalTokens();
+                        if (totalTokens != null && totalTokens > 0) {
+                            usageRef.set(usage);
+                        }
+                    }
 
-                        long duration = (endTime.get() - startTime.get()) /  1000;
-                        finalizeChats(userMessage, chatSession, fullResponseBuffer.toString(), duration, usageRef.get(), userId);
-                    });
+                    if (response.getResults() != null) {
+                        response.getResults().forEach(result -> {
+                            if (result.getOutput() != null) {
+                                String text = result.getOutput().getText();
+                                if (text != null && !text.isEmpty()) {
+                                    synchronized (bufferLock) {
+                                        fullResponseBuffer.append(text);
+                                    }
+                                }
+                                log.debug("Tool calls for projectId {}: {}", projectId, result.getOutput().getToolCalls());
+                            }
+                        });
+                    }
                 })
-                .doOnError(error -> log.error("Error during streaming for projectId: {}", projectId))
+                .doOnError(error ->
+                        log.error("Error during streaming for projectId: {}", projectId, error)
+                )
+                .doFinally(signalType -> {
+                    endTime.set(System.currentTimeMillis());
+
+                    if (signalType == SignalType.ON_COMPLETE && finalized.compareAndSet(false, true)) {
+                        long duration = Math.max(0L, (endTime.get() - startTime.get()) / 1000L);
+                        String fullText;
+                        synchronized (bufferLock) {
+                            fullText = fullResponseBuffer.toString();
+                        }
+                        Usage usage = usageRef.get();
+
+                        Schedulers.boundedElastic().schedule(() -> {
+                            try {
+                                finalizeChats(userMessage, chatSession, fullText, duration, usage, userId);
+                            } catch (Exception ex) {
+                                log.error("Failed to finalize chats for projectId: {}", projectId, ex);
+                            }
+                        });
+                    }
+                })
                 .map(response -> {
-                    if (response.getResults() != null && !response.getResults().isEmpty()) {
+                    if (response != null && response.getResults() != null && !response.getResults().isEmpty()) {
                         String text = response.getResult().getOutput().getText();
                         return new StreamResponse(text != null ? text : "");
                     }
@@ -116,12 +150,23 @@ public class AiGenerationServiceImpl implements AiGenerationService {
                 });
     }
 
-    private void finalizeChats(String userMessage, ChatSession chatSession, String fullText, Long duration, Usage usage, Long userId) {
+    private void finalizeChats(
+            String userMessage,
+            ChatSession chatSession,
+            String fullText,
+            Long duration,
+            Usage usage,
+            Long userId
+    ) {
         Long projectId = chatSession.getId().getProjectId();
+        Long sessionUserId = chatSession.getId().getUserId();
 
-        if(usage != null) {
-            int totalTokens = usage.getTotalTokens();
-            usageService.recordTokenUsage(chatSession.getId().getUserId(), totalTokens);
+        Integer promptTokens = (usage != null) ? usage.getPromptTokens() : null;
+        Integer completionTokens = (usage != null) ? usage.getCompletionTokens() : null;
+        Integer totalTokens = (usage != null) ? usage.getTotalTokens() : null;
+
+        if (totalTokens != null && totalTokens > 0) {
+            usageService.recordTokenUsage(sessionUserId, totalTokens);
         }
 
         // Save the User message
@@ -130,52 +175,67 @@ public class AiGenerationServiceImpl implements AiGenerationService {
                         .chatSession(chatSession)
                         .role(MessageRole.USER)
                         .content(userMessage)
-                        .tokensUsed(usage.getPromptTokens())
+                        .tokensUsed(promptTokens)
                         .build()
         );
 
         ChatMessage assistantChatMessage = ChatMessage.builder()
                 .role(MessageRole.ASSISTANT)
-                .content("Assistant Message here...")
+                .content(fullText)
                 .chatSession(chatSession)
-                .tokensUsed(usage.getCompletionTokens())
+                .tokensUsed(completionTokens)
                 .build();
 
         assistantChatMessage = chatMessageRepository.save(assistantChatMessage);
 
-        List<ChatEvent> chatEventList = llmResponseParser.parseChatEvents(fullText, assistantChatMessage);
-        chatEventList.addFirst(ChatEvent.builder()
+        List<ChatEvent> parsedEvents = llmResponseParser.parseChatEvents(fullText, assistantChatMessage);
+        List<ChatEvent> chatEventList = new ArrayList<>(parsedEvents != null ? parsedEvents : List.of());
+
+        for (int i = 0; i < chatEventList.size(); i++) {
+            chatEventList.get(i).setSequenceOrder(i + 1);
+        }
+
+        chatEventList.addFirst(
+                ChatEvent.builder()
                         .type(ChatEventType.THOUGHT)
                         .status(ChatEventStatus.CONFIRMED)
                         .chatMessage(assistantChatMessage)
-                        .content("Thought for "+duration+"s")
+                        .content("Thought for " + duration + "s")
                         .sequenceOrder(0)
-                .build());
+                        .build()
+        );
 
-        chatEventList.stream()
+        List<ChatEvent> fileEditEvents = chatEventList.stream()
+                .filter(e -> e.getType() == ChatEventType.FILE_EDIT)
+                .peek(e -> {
+                    if (e.getSagaId() == null) {
+                        e.setSagaId(UUID.randomUUID().toString());
+                    }
+                })
+                .toList();
+
+        List<ChatEvent> savedEvents = chatEventRepository.saveAll(chatEventList);
+
+        savedEvents.stream()
                 .filter(e -> e.getType() == ChatEventType.FILE_EDIT)
                 .forEach(e -> {
-                    String sagaId = UUID.randomUUID().toString();
-                    e.setSagaId(sagaId);
                     FileStoreRequestEvent fileStoreRequestEvent = new FileStoreRequestEvent(
                             projectId,
-                            sagaId,
+                            e.getSagaId(),
                             e.getFilePath(),
                             e.getContent(),
                             userId
                     );
                     log.info("Storage request event sent: {}", e.getFilePath());
-                    kafkaTemplate.send("file-storage-request-event", "project-"+projectId, fileStoreRequestEvent);
+                    kafkaTemplate.send("file-storage-request-event", "project-" + projectId, fileStoreRequestEvent);
                 });
-
-        chatEventRepository.saveAll(chatEventList);
     }
 
     private ChatSession createChatSessionIfNotExists(Long projectId, Long userId) {
         ChatSessionId chatSessionId = new ChatSessionId(projectId, userId);
         ChatSession chatSession = chatSessionRepository.findById(chatSessionId).orElse(null);
 
-        if(chatSession == null) {
+        if (chatSession == null) {
             chatSession = ChatSession.builder()
                     .id(chatSessionId)
                     .build();
