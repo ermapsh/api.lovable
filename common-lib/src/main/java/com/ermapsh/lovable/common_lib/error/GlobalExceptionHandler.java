@@ -123,13 +123,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    @ExceptionHandler(AsyncRequestNotUsableException.class)
-    public void handleAsyncRequestNotUsable(
-            AsyncRequestNotUsableException ex,
-            HttpServletRequest request) {
-        log.debug("Client disconnected / stream aborted on {}", request.getRequestURI(), ex);
-    }
-
     private ResponseEntity<ApiResponse<Void>> buildError(
             HttpStatus status,
             String message,
