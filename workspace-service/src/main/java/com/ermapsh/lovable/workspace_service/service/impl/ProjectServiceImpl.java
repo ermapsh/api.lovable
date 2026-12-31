@@ -19,21 +19,33 @@ import com.ermapsh.lovable.workspace_service.repository.ProjectRepository;
 import com.ermapsh.lovable.workspace_service.security.SecurityExpressions;
 import com.ermapsh.lovable.workspace_service.service.ProjectService;
 import com.ermapsh.lovable.workspace_service.service.ProjectTemplateService;
+import io.minio.GetObjectArgs;
+import io.minio.ListObjectsArgs;
+import io.minio.MinioClient;
+import io.minio.Result;
+import io.minio.messages.Item;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.Instant;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
 @Transactional
 public class ProjectServiceImpl implements ProjectService {
+
+    private static final String PROJECT_BUCKET = "projects";
 
     ProjectRepository projectRepository;
     ProjectMapper projectMapper;
@@ -42,6 +54,7 @@ public class ProjectServiceImpl implements ProjectService {
     ProjectTemplateService projectTemplateService;
     AccountClient accountClient;
     SecurityExpressions securityExpressions;
+    MinioClient minioClient;
 
     @Override
     public ProjectResponse createProject(ProjectRequest request) {
@@ -120,8 +133,72 @@ public class ProjectServiceImpl implements ProjectService {
         return securityExpressions.hasPermission(projectId, permission);
     }
 
-    ///  INTERNAL FUNCTIONS
+    @Override
+    public StreamingResponseBody downloadProjectAsZip(Long projectId) {
 
+        Long userId = authUtil.getCurrentUserId();
+
+        // Validate project access
+        getAccessibleProjectById(projectId, userId);
+
+        String prefix = projectId + "/";
+
+        return outputStream -> {
+            try (ZipOutputStream zipOut = new ZipOutputStream(outputStream)) {
+
+                Iterable<Result<Item>> objects = minioClient.listObjects(
+                        ListObjectsArgs.builder()
+                                .bucket(PROJECT_BUCKET)
+                                .prefix(prefix)
+                                .recursive(true)
+                                .build()
+                );
+
+                for (Result<Item> result : objects) {
+
+                    Item item = result.get();
+
+                    if (item.isDir()) {
+                        continue;
+                    }
+
+                    String objectName = item.objectName();
+
+                    if (!objectName.startsWith(prefix)) {
+                        continue;
+                    }
+
+                    String filePath = objectName.substring(prefix.length());
+
+                    if (filePath.isBlank()) {
+                        continue;
+                    }
+
+                    zipOut.putNextEntry(new ZipEntry(filePath));
+
+                    try (InputStream inputStream = minioClient.getObject(
+                            GetObjectArgs.builder()
+                                    .bucket(PROJECT_BUCKET)
+                                    .object(objectName)
+                                    .build()
+                    )) {
+                        inputStream.transferTo(zipOut);
+                    }
+
+                    zipOut.closeEntry();
+                }
+
+                zipOut.finish();
+
+            } catch (Exception e) {
+                throw new IOException(
+                        "Failed to download project ZIP: " + projectId, e
+                );
+            }
+        };
+    }
+
+    ///  INTERNAL FUNCTIONS
     public Project getAccessibleProjectById(Long projectId, Long userId) {
         return projectRepository.findAccessibleProjectById(projectId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Project", projectId.toString()));

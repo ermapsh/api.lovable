@@ -12,7 +12,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ContentDisposition;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import java.util.List;
 
 @RestController
@@ -79,5 +82,21 @@ public class ProjectController {
                 "Project deployment initiated successfully",
                 deploymentService.deploy(id)
         );
+    }
+
+    @GetMapping("/{id}/files/download-zip")
+    public ResponseEntity<StreamingResponseBody> downloadProjectAsZip(
+            @PathVariable Long id
+    ) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename("project-" + id + ".zip")
+                                .build()
+                                .toString()
+                )
+                .body(projectService.downloadProjectAsZip(id));
     }
 }
