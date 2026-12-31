@@ -30,8 +30,8 @@ public class AuthUtil {
                 .claim("userId", user.userId().toString())
                 .claim("name", user.name())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 1000*60*100))
-                .signWith(getSecretKey())
+                .expiration(Date.from(Instant.now().plus(Duration.ofDays(7))))
+                .signWith(this.getSecretKey())
                 .compact();
     }
 
@@ -50,7 +50,7 @@ public class AuthUtil {
 
     public Long getCurrentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if(authentication == null || !(authentication.getPrincipal() instanceof JwtUserPrincipal userPrincipal)) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof JwtUserPrincipal userPrincipal)) {
             throw new AuthenticationCredentialsNotFoundException("No JWT Found");
         }
         return userPrincipal.userId();
