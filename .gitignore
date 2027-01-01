@@ -32,3 +32,12 @@ build/
 ### VS Code ###
 .vscode/
 .DS_Store
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
+k8s/.env
+k8s/.env.*
+!k8s/.env.example
+!k8s/.env.local.example
